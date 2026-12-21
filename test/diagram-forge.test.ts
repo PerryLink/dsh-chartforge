@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { DiagramForgeEngine } from '../src/core.ts'
-import { lintSvgContent } from '../src/guards.ts'
-import { apply } from '../src/index.ts'
+import { DiagramForgeEngine } from '../lib/core.js'
+import { lintSvgContent } from '../lib/guards.js'
+import { apply } from '../lib/index.js'
 
 test('Mermaid and Chart SVG render deterministically with CJK font fallback and clean lint', async (t) => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'dsh-diagram-'))

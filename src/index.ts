@@ -1,4 +1,4 @@
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { defineTool as baseDefineTool, type InferArgs, type ParameterSchemaSpec, type ToolDefinition, type ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
 import type { Context } from '@deepseek-ai/cordis'
 import { DEFAULT_DIAGRAM_FORGE_CONFIG, type ChartSeriesPoint, type DiagramForgeConfig } from './contracts.js'
 import { DiagramForgeEngine } from './core.js'
@@ -8,11 +8,22 @@ export * from './contracts.js'
 export * from './core.js'
 export * from './guards.js'
 
+type TextBlock = { type: 'text'; text: string }
+
+function defineTool<S extends ParameterSchemaSpec, R>(options: {
+  name: string
+  description: string
+  parameters: S
+  output: { schema: ValueSchemaSpec; render: (args: InferArgs<S>, value: any) => TextBlock[] }
+  execute: (args: InferArgs<S>, exec?: any) => Promise<R>
+}): ToolDefinition {
+  return baseDefineTool(options as never)
+}
+
 export const name = 'dsh-chartforge'
 export const inject = ['tools'] as const
 
 export interface DiagramForgeContext extends Context {
-  effect?: (fn: () => (() => void) | void) => void
 }
 
 const text = (v: string) => [{ type: 'text' as const, text: clampSummary(v) }]
@@ -28,9 +39,9 @@ export function createTools(engine: DiagramForgeEngine) {
   const renderChart = defineTool({
     name: 'diagram_render_chart',
     description: 'Render deterministic statistical bar chart SVG with CJK labels.',
-    parameters: { title: { type: 'string', required: true }, data: { type: 'array', required: true, items: { type: 'object' } }, fileName: { type: 'string' } },
+    parameters: { title: { type: 'string', required: true }, data: { type: 'array', required: true, items: { type: 'object', additionalProperties: true } }, fileName: { type: 'string' } },
     output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { path: string; points: number }) => text(`Chart SVG (${v.points} pts) -> ${v.path}`) },
-    async execute(args) { return engine.renderChart(args.title, args.data as ChartSeriesPoint[], args.fileName) },
+    async execute(args) { return engine.renderChart(args.title, args.data as unknown as ChartSeriesPoint[], args.fileName) },
   })
   const lintSvg = defineTool({
     name: 'diagram_lint_svg',
@@ -55,7 +66,7 @@ export async function apply(ctx: DiagramForgeContext, rawConfig: Partial<Diagram
   const engine = new DiagramForgeEngine(config)
   if (!config.enabled) return engine
   const registerAll = () => { for (const tool of createTools(engine)) ctx.tools.register(tool) }
-  if (typeof ctx.effect === 'function') ctx.effect(() => { registerAll() })
+  if (typeof ctx.effect === 'function') ctx.effect(() => { registerAll(); return () => {} })
   else registerAll()
   return engine
 }
