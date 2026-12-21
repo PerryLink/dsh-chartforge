@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="PerryLink Diagram Forge">
+  <rect width="128" height="128" rx="28" fill="#0b1020"/>
+  <rect x="10" y="10" width="108" height="108" rx="22" fill="#141b30" stroke="#14b8a6" stroke-width="3"/>
+  <rect x="26" y="28" width="34" height="22" rx="6" fill="#1e293b" stroke="#5eead4" stroke-width="3"/>
+  <rect x="68" y="78" width="34" height="22" rx="6" fill="#1e293b" stroke="#5eead4" stroke-width="3"/>
+  <path d="M43 50v20h25" fill="none" stroke="#14b8a6" stroke-width="4" stroke-linecap="round"/>
+</svg>

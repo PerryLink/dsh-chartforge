@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "零 Chromium 确定性图表引擎",
+    "description": "无头浏览器零依赖的 Mermaid/统计图确定性 SVG 渲染与排版规范校验，内置中文字体回退与 XSS 清理。"
+  }
+}

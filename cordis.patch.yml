@@ -1,0 +1,7 @@
+- insert:
+    - id: perrylink-diagram-forge
+      name: 'dsh-chartforge'
+      config:
+        enabled: true
+        enforceCjkFontFallback: true
+        maxSummaryBytes: 8192

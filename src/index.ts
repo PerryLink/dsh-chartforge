@@ -1,0 +1,61 @@
+import { defineTool } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@deepseek-ai/cordis'
+import { DEFAULT_DIAGRAM_FORGE_CONFIG, type ChartSeriesPoint, type DiagramForgeConfig } from './contracts.js'
+import { DiagramForgeEngine } from './core.js'
+import { clampSummary } from './guards.js'
+
+export * from './contracts.js'
+export * from './core.js'
+export * from './guards.js'
+
+export const name = 'dsh-chartforge'
+export const inject = ['tools'] as const
+
+export interface DiagramForgeContext extends Context {
+  effect?: (fn: () => (() => void) | void) => void
+}
+
+const text = (v: string) => [{ type: 'text' as const, text: clampSummary(v) }]
+
+export function createTools(engine: DiagramForgeEngine) {
+  const renderMermaid = defineTool({
+    name: 'diagram_render_mermaid',
+    description: 'Render Mermaid flowchart syntax to a deterministic zero-Chromium SVG with CJK font fallback.',
+    parameters: { code: { type: 'string', required: true }, fileName: { type: 'string' } },
+    output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { path: string; nodeCount: number }) => text(`SVG (${v.nodeCount} nodes) -> ${v.path}`) },
+    async execute(args) { return engine.renderMermaid(args.code, args.fileName) },
+  })
+  const renderChart = defineTool({
+    name: 'diagram_render_chart',
+    description: 'Render deterministic statistical bar chart SVG with CJK labels.',
+    parameters: { title: { type: 'string', required: true }, data: { type: 'array', required: true, items: { type: 'object' } }, fileName: { type: 'string' } },
+    output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { path: string; points: number }) => text(`Chart SVG (${v.points} pts) -> ${v.path}`) },
+    async execute(args) { return engine.renderChart(args.title, args.data as ChartSeriesPoint[], args.fileName) },
+  })
+  const lintSvg = defineTool({
+    name: 'diagram_lint_svg',
+    description: 'Lint SVG for XSS script tags, external images, missing viewBox, overlapping text, and CJK font fallback.',
+    parameters: { svg: { type: 'string', required: true } },
+    output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { ok: boolean; issues: unknown[] }) => text(`SVG lint ok=${v.ok}, issues=${v.issues.length}`) },
+    async execute(args) { return engine.lintSvg(args.svg) },
+  })
+  const exportPng = defineTool({
+    name: 'diagram_export_png',
+    description: 'Plan/bridge zero-Chromium SVG-to-PNG rasterization via external resvg CLI.',
+    parameters: { svgPath: { type: 'string', required: true }, fileName: { type: 'string' } },
+    output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { targetPng: string }) => text(`PNG target -> ${v.targetPng}`) },
+    async execute(args) { return engine.exportPngPlan(args.svgPath, args.fileName) },
+  })
+
+  return [renderMermaid, renderChart, lintSvg, exportPng]
+}
+
+export async function apply(ctx: DiagramForgeContext, rawConfig: Partial<DiagramForgeConfig> = {}): Promise<DiagramForgeEngine> {
+  const config: DiagramForgeConfig = { ...DEFAULT_DIAGRAM_FORGE_CONFIG, ...rawConfig }
+  const engine = new DiagramForgeEngine(config)
+  if (!config.enabled) return engine
+  const registerAll = () => { for (const tool of createTools(engine)) ctx.tools.register(tool) }
+  if (typeof ctx.effect === 'function') ctx.effect(() => { registerAll() })
+  else registerAll()
+  return engine
+}
