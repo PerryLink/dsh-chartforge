@@ -61,12 +61,11 @@ export function createTools(engine: DiagramForgeEngine) {
   return [renderMermaid, renderChart, lintSvg, exportPng]
 }
 
-export async function apply(ctx: DiagramForgeContext, rawConfig: Partial<DiagramForgeConfig> = {}): Promise<DiagramForgeEngine> {
+export async function apply(ctx: DiagramForgeContext, rawConfig: Partial<DiagramForgeConfig> = {}): Promise<void> {
   const config: DiagramForgeConfig = { ...DEFAULT_DIAGRAM_FORGE_CONFIG, ...rawConfig }
   const engine = new DiagramForgeEngine(config)
-  if (!config.enabled) return engine
+  if (!config.enabled) return
   const registerAll = () => { for (const tool of createTools(engine)) ctx.tools.register(tool) }
   if (typeof ctx.effect === 'function') ctx.effect(() => { registerAll(); return () => {} })
   else registerAll()
-  return engine
 }
