@@ -65,6 +65,7 @@ export async function apply(ctx: DiagramForgeContext, rawConfig: Partial<Diagram
   const config: DiagramForgeConfig = { ...DEFAULT_DIAGRAM_FORGE_CONFIG, ...rawConfig }
   const engine = new DiagramForgeEngine(config)
   if (!config.enabled) return
+  ctx.provide?.('perrylinkDiagramForge', engine)
   const registerAll = () => { for (const tool of createTools(engine)) ctx.tools.register(tool) }
   if (typeof ctx.effect === 'function') ctx.effect(() => { registerAll(); return () => {} })
   else registerAll()
