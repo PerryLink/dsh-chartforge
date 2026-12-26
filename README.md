@@ -10,7 +10,7 @@ DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · 零 Chromi
 
 ## 简介
 
-`dsh-chartforge`（Cordis Row ID：`perrylink-diagram-forge`）是面向确定性图表与架构图生成的 DeepSeek Harness 纯离线插件。插件不依赖 Chromium 或无头浏览器，确定性输出内置中文字体回退栈（`Noto Sans CJK SC` / `Microsoft YaHei`）的高清 SVG，提供 SVG 安全与布局静态检查（`diagram_lint_svg`），并支持导出 PNG 无缝嵌入 `dsh-officegen` 生成的 PPTX/DOCX/PDF 文档。
+`dsh-chartforge`是面向确定性图表与架构图生成的 DeepSeek Harness 纯离线插件。插件不依赖 Chromium 或无头浏览器，确定性输出内置中文字体回退栈（`Noto Sans CJK SC` / `Microsoft YaHei`）的高清 SVG，提供 SVG 安全与布局静态检查（`diagram_lint_svg`），并支持导出 PNG 无缝嵌入 `dsh-officegen` 生成的 PPTX/DOCX/PDF 文档。
 
 ## 快速上手
 
@@ -32,11 +32,11 @@ dsh plugin --profile <profile> add dsh-chartforge
         maxSummaryBytes: 8192
 ```
 
-3. 使用 `diagram_render_mermaid` 或 `diagram_render_chart` 生成 SVG，调用 `diagram_lint_svg` 排查安全与排版问题，必要时用 `diagram_export_png` 导出位图。
+3. 安装后在对话中直接试一句：`用 diagram_render_mermaid 绘制一张三层系统架构图 SVG，再用 diagram_lint_svg 检查排版与安全`。需要统计图或位图导出时可调用 `diagram_render_chart` 与 `diagram_export_png`。
 
 ## 核心能力
 
-- **零 Chromium 确定性渲染（G4）**：无需下载数百 MB 无头浏览器，纯离线确定性生成可复现的 SVG 架构图与统计图表。
+- **零 Chromium 确定性渲染**：无需下载数百 MB 无头浏览器，纯离线确定性生成可复现的 SVG 架构图与统计图表。
 - **内置 CJK 字体回退栈**：默认启用 `enforceCjkFontFallback: true`，自动补齐 `Noto Sans CJK SC`、`Microsoft YaHei` 等中文字体栈。
 - **SVG 安全与布局 Linter（`diagram_lint_svg`）**：自动拦截 `<script>` 与外链图片 XSS 风险，检测元素坐标重叠与缺失 `viewBox`。
 - **与办公文档生成无缝衔接**：通过 `diagram_export_png` 导出清晰位图，直接供 `dsh-officegen` 嵌入汇报材料。

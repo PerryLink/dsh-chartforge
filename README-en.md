@@ -10,7 +10,7 @@ DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Zero-Chrom
 
 ## Overview
 
-`dsh-chartforge` (Cordis Row ID: `perrylink-diagram-forge`) is an offline DeepSeek Harness plugin for deterministic diagram and chart generation. Without requiring Chromium or any headless browser, it outputs crisp SVG with built-in CJK font fallback (`Noto Sans CJK SC` / `Microsoft YaHei`), validates layout and XSS safety via `diagram_lint_svg`, and exports PNGs ready to embed into `dsh-officegen` deliverables.
+`dsh-chartforge` is an offline DeepSeek Harness plugin for deterministic diagram and chart generation. Without requiring Chromium or any headless browser, it outputs crisp SVG with built-in CJK font fallback (`Noto Sans CJK SC` / `Microsoft YaHei`), validates layout and XSS safety via `diagram_lint_svg`, and exports PNGs ready to embed into `dsh-officegen` deliverables.
 
 ## Quick Start
 
@@ -32,11 +32,11 @@ dsh plugin --profile <profile> add dsh-chartforge
         maxSummaryBytes: 8192
 ```
 
-3. Generate SVGs with `diagram_render_mermaid` or `diagram_render_chart`, validate them with `diagram_lint_svg`, and export PNGs with `diagram_export_png`.
+3. Try a first prompt in chat: `Use diagram_render_mermaid to render a 3-tier system architecture SVG, then validate it with diagram_lint_svg`. Use `diagram_render_chart` for statistical charts and `diagram_export_png` for bitmap exports.
 
 ## Core Capabilities
 
-- **Zero-Chromium deterministic rendering (G4)**: Produces reproducible SVG diagrams and charts locally without downloading a headless browser binary.
+- **Zero-Chromium deterministic rendering**: Produces reproducible SVG diagrams and charts locally without downloading a headless browser binary.
 - **Built-in CJK font fallback**: Enables `enforceCjkFontFallback: true` by default to inject `Noto Sans CJK SC` and `Microsoft YaHei` stacks cleanly.
 - **SVG security & layout linting (`diagram_lint_svg`)**: Blocks `<script>` and remote-image XSS vectors while flagging overlapping bounding boxes and missing `viewBox` attributes.
 - **Seamless `dsh-officegen` handoff**: Exports crisp PNG images via `diagram_export_png` for direct embedding into PPTX, DOCX, and PDF decks.

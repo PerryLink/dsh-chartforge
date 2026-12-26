@@ -3,6 +3,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import { DEFAULT_DIAGRAM_FORGE_CONFIG, type ChartSeriesPoint, type DiagramForgeConfig } from './contracts.js'
 import { DiagramForgeEngine } from './core.js'
 import { clampSummary } from './guards.js'
+import { toStructuredSetupHint } from './internal/setup-hint.js'
 
 export * from './contracts.js'
 export * from './core.js'
@@ -54,8 +55,25 @@ export function createTools(engine: DiagramForgeEngine) {
     name: 'diagram_export_png',
     description: 'Plan/bridge zero-Chromium SVG-to-PNG rasterization via external resvg CLI.',
     parameters: { svgPath: { type: 'string', required: true }, fileName: { type: 'string' } },
-    output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { targetPng: string }) => text(`PNG target -> ${v.targetPng}`) },
-    async execute(args) { return engine.exportPngPlan(args.svgPath, args.fileName) },
+    output: {
+      schema: { type: 'object', additionalProperties: true },
+      render: (_a, v: { targetPng: string; setupHint?: { summary: string; nextAction: string } }) =>
+        text(v.setupHint ? `PNG target -> ${v.targetPng} | ${v.setupHint.summary}` : `PNG target -> ${v.targetPng}`),
+    },
+    async execute(args) {
+      const plan = await engine.exportPngPlan(args.svgPath, args.fileName)
+      if (!plan.resvgCliConfigured) {
+        return {
+          ...plan,
+          setupHint: toStructuredSetupHint({
+            code: 'E_CHARTFORGE_NO_RESVG',
+            summary: '未检测到本地 resvg CLI（DSH_RESVG_BIN 未配置），仅返回 PNG 导出计划',
+            nextAction: '请安装 resvg 并设置环境变量 DSH_RESVG_BIN 指向可执行文件，或直接使用已生成的 SVG 矢量图',
+          }),
+        }
+      }
+      return plan
+    },
   })
 
   return [renderMermaid, renderChart, lintSvg, exportPng]
