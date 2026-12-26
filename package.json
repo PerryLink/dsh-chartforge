@@ -1,6 +1,6 @@
 {
   "name": "dsh-chartforge",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Zero-Chromium deterministic diagram and chart SVG/PNG forge for DeepSeek Harness: Mermaid/chart SVG rendering, CJK font fallback, SVG layout & XSS linting, and seamless embedding into dsh-officegen.",
   "type": "module",
   "main": "./lib/index.js",
