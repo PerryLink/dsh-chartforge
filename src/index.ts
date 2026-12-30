@@ -4,6 +4,7 @@ import { DEFAULT_DIAGRAM_FORGE_CONFIG, type ChartSeriesPoint, type DiagramForgeC
 import { DiagramForgeEngine } from './core.js'
 import { clampSummary } from './guards.js'
 import { toStructuredSetupHint } from './internal/setup-hint.js'
+import { isFiberLive } from '@perrylink/dsh-core/runtime/lifecycle'
 
 export * from './contracts.js'
 export * from './core.js'
@@ -149,8 +150,7 @@ export function createTools(engine: DiagramForgeEngine) {
 }
 
 export async function apply(ctx: DiagramForgeContext, rawConfig: Partial<DiagramForgeConfig> = {}): Promise<void> {
-  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
-  if (fiber?.isDisposed || fiber?.signal?.aborted) return
+  if (!isFiberLive(ctx)) return
   const config: DiagramForgeConfig = { ...DEFAULT_DIAGRAM_FORGE_CONFIG, ...rawConfig }
   const engine = new DiagramForgeEngine(config)
   if (!config.enabled) return
