@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Diagram Forge",
-    "description": "Zero-Chromium deterministic Mermaid and statistical chart SVG renderer with CJK font fallback and SVG linting."
+    "description": "Zero-Chromium deterministic Mermaid and statistical chart SVG renderer with CJK font fallback and SVG linting.",
+    "detail": "docs/MARKET-en.md"
   }
 }
